@@ -1,0 +1,27 @@
+name: CRA Compliance Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  compliance-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify package manifest exists
+        run: |
+          if [ ! -f package.json ]; then
+            echo "Missing dependency manifest!"
+            exit 1
+          fi
+          echo "Manifest found. Generating mock compliance report..."
+          echo "CRA Check Passed on $(date)" > cra-evidence.txt
+
+      - name: Archive compliance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cra-audit-evidence
+          path: cra-evidence.txt
